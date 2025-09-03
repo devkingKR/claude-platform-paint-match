@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaintMatch - 페인트 작업자 매칭 플랫폼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .user-type-selection {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .user-type-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            min-width: 300px;
+        }
+
+        .user-type-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .user-type-card.active {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .user-type-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-type-card p {
+            opacity: 0.9;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .portfolio-upload {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .portfolio-upload:hover {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.05);
+        }
+
+        .portfolio-upload input[type="file"] {
+            display: none;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .project-date {
+            background: #4CAF50;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .project-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-detail {
+            text-align: center;
+        }
+
+        .project-detail .label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .project-detail .value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            background: #2196f3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .notification-time {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .user-type-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .user-type-card {
+                min-width: auto;
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .project-details {
+                grid-template-columns: 1fr;
+            }
+
+            .project-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="#" class="logo">🎨 PaintMatch</a>
+            <ul class="nav-links">
+                <li><a onclick="showSection('dashboard')">대시보드</a></li>
+                <li><a onclick="showSection('projects')">프로젝트</a></li>
+                <li><a onclick="showSection('notifications')">알림</a></li>
+                <li><a onclick="showSection('profile')">프로필</a></li>
+            </ul>
+            <div class="auth-buttons" id="authButtons">
+                <a href="#" class="btn btn-secondary" onclick="showLoginModal()">로그인</a>
+                <a href="#" class="btn btn-primary" onclick="showRegisterModal()">회원가입</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content container">
+        <!-- 홈/선택 화면 -->
+        <section class="hero" id="welcomeSection">
+            <h1>페인트 작업자와 인테리어 업체를 연결합니다</h1>
+            <p>효율적인 매칭으로 최적의 인력과 프로젝트를 찾아보세요</p>
+
+            <div class="user-type-selection">
+                <div class="user-type-card" onclick="selectUserType('worker')">
+                    <h3>👷‍♂️ 페인트 작업자</h3>
+                    <p>프로젝트를 찾고 있는 페인트 전문가</p>
+                </div>
+                <div class="user-type-card" onclick="selectUserType('company')">
+                    <h3>🏢 인테리어 업체</h3>
+                    <p>인력이 필요한 인테리어 업체</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 대시보드 -->
+        <section class="content-section" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProjects">12</div>
+                    <div class="stat-label">진행 중인 프로젝트</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEarnings">₩2,400,000</div>
+                    <div class="stat-label">이번 달 수익</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="averageRating">4.8</div>
+                    <div class="stat-label">평균 평점</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedProjects">45</div>
+                    <div class="stat-label">완료된 프로젝트</div>
+                </div>
+            </div>
+
+            <h2>최근 활동</h2>
+            <div id="recentActivities">
+                <div class="notification">
+                    <div class="notification-icon">📋</div>
+                    <div class="notification-content">
+                        <div class="notification-title">새로운 프로젝트 매칭</div>
+                        <div>강남구 아파트 리모델링 프로젝트에 선정되셨습니다.</div>
+                        <div class="notification-time">2시간 전</div>
+                    </div>
+                </div>
+                <div class="notification">
+                    <div class="notification-icon">⭐</div>
+                    <div class="notification-content">
+                        <div class="notification-title">새로운 리뷰</div>
+                        <div>김영수님이 5점 리뷰를 남겼습니다.</div>
+                        <div class="notification-time">5시간 전</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 프로필 관리 -->
+        <section class="content-section" id="profile">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('basic-info')">기본 정보</button>
+                <button class="tab" onclick="showTab('portfolio')">포트폴리오</button>
+                <button class="tab" onclick="showTab('schedule')">일정 관리</button>
+            </div>
+
+            <div class="tab-content active" id="basic-info">
+                <h2>기본 정보</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">이름</label>
+                        <input type="text" id="name" value="김철수">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">연락처</label>
+                        <input type="tel" id="phone" value="010-1234-5678">
+                    </div>
+                    <div class="form-group">
+                        <label for="experience">경력 (년)</label>
+                        <select id="experience">
+                            <option value="1-3">1-3년</option>
+                            <option value="4-7" selected>4-7년</option>
+                            <option value="8-15">8-15년</option>
+                            <option value="15+">15년 이상</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialty">전문 분야</label>
+                        <select id="specialty">
+                            <option value="interior" selected>내부 도장</option>
+                            <option value="exterior">외부 도장</option>
+                            <option value="special">특수 도장</option>
+                            <option value="all">전체</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">활동 지역</label>
+                        <select id="location">
+                            <option value="seoul" selected>서울시</option>
+                            <option value="gyeonggi">경기도</option>
+                            <option value="incheon">인천시</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hourlyRate">시간당 요금</label>
+                        <input type="number" id="hourlyRate" value="25000" step="1000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="description">자기소개</label>
+                    <textarea id="description" placeholder="경력과 전문성에 대해 소개해주세요">7년 경력의 페인트 전문가입니다. 아파트, 오피스텔, 상가 내부 도장 전문이며, 꼼꼼하고 신속한 작업으로 고객 만족도가 높습니다.</textarea>
+                </div>
+                <button class="btn btn-primary">정보 저장</button>
+            </div>
+
+            <div class="tab-content" id="portfolio">
+                <h2>포트폴리오</h2>
+                <div class="portfolio-upload" onclick="document.getElementById('portfolioFiles').click()">
+                    <input type="file" id="portfolioFiles" multiple accept="image/*">
+                    <p>📸 작업 사진을 업로드하세요</p>
+                    <p>최대 10장까지 업로드 가능합니다</p>
+                </div>
+                <div id="portfolioPreview" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <!-- 샘플 포트폴리오 이미지들 -->
+                    <div style="background: #f0f0f0; height: 150px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <span>아파트 거실 도장</span>
+                    </div>
+                    <div style="background: #f0f0f0; height: 150px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <span>오피스텔 전체 도장</span>
+                    </div>
+                    <div style="background: #f0f0f0; height: 150px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                        <span>상가 외벽 도장</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="schedule">
+                <h2>일정 관리</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="availableStart">작업 가능 시작일</label>
+                        <input type="date" id="availableStart" value="2025-08-08">
+                    </div>
+                    <div class="form-group">
+                        <label for="availableEnd">작업 가능 종료일</label>
+                        <input type="date" id="availableEnd" value="2025-08-31">
+                    </div>
+                    <div class="form-group">
+                        <label>작업 가능 요일</label>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" checked> 월
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" checked> 화
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" checked> 수
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" checked> 목
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox" checked> 금
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox"> 토
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.3rem;">
+                                <input type="checkbox"> 일
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary">일정 저장</button>
+            </div>
+        </section>
+
+        <!-- 프로젝트 목록 -->
+        <section class="content-section" id="projects">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>프로젝트</h2>
+                <button class="btn btn-primary" onclick="showModal('projectModal')" id="createProjectBtn" style="display: none;">새 프로젝트 등록</button>
+            </div>
+
+            <div id="projectsList">
+                <div class="project-card" onclick="showProjectDetail('project1')">
+                    <div class="project-header">
+                        <div class="project-title">강남구 아파트 리모델링</div>
+                        <div class="project-date">2025.08.15 ~ 2025.08.20</div>
+                    </div>
+                    <div class="project-details">
+                        <div class="project-detail">
+                            <div class="label">위치</div>
+                            <div class="value">서울시 강남구</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">필요 인원</div>
+                            <div class="value">2명</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">예상 급여</div>
+                            <div class="value">₩200,000/일</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">전문 분야</div>
+                            <div class="value">내부 도장</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin-bottom: 1rem;">84㎡ 아파트 전체 도장 작업. 거실, 침실 3개, 주방 포함</p>
+                    <div class="project-actions">
+                        <button class="btn btn-primary btn-small">지원하기</button>
+                        <button class="btn btn-secondary btn-small">자세히 보기</button>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="showProjectDetail('project2')">
+                    <div class="project-header">
+                        <div class="project-title">송파구 오피스텔 도장</div>
+                        <div class="project-date">2025.08.22 ~ 2025.08.25</div>
+                    </div>
+                    <div class="project-details">
+                        <div class="project-detail">
+                            <div class="label">위치</div>
+                            <div class="value">서울시 송파구</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">필요 인원</div>
+                            <div class="value">1명</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">예상 급여</div>
+                            <div class="value">₩180,000/일</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">전문 분야</div>
+                            <div class="value">내부 도장</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin-bottom: 1rem;">33㎡ 오피스텔 도장 작업. 원룸형 구조</p>
+                    <div class="project-actions">
+                        <button class="btn btn-primary btn-small">지원하기</button>
+                        <button class="btn btn-secondary btn-small">자세히 보기</button>
+                    </div>
+                </div>
+
+                <div class="project-card" onclick="showProjectDetail('project3')">
+                    <div class="project-header">
+                        <div class="project-title">마포구 상가 외벽 도장</div>
+                        <div class="project-date">2025.09.01 ~ 2025.09.05</div>
+                    </div>
+                    <div class="project-details">
+                        <div class="project-detail">
+                            <div class="label">위치</div>
+                            <div class="value">서울시 마포구</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">필요 인원</div>
+                            <div class="value">3명</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">예상 급여</div>
+                            <div class="value">₩250,000/일</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">전문 분야</div>
+                            <div class="value">외부 도장</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin-bottom: 1rem;">3층 상가건물 외벽 전체 도장. 비계 작업 포함</p>
+                    <div class="project-actions">
+                        <button class="btn btn-primary btn-small">지원하기</button>
+                        <button class="btn btn-secondary btn-small">자세히 보기</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 알림 -->
+        <section class="content-section" id="notifications">
+            <h2>알림</h2>
+            <div class="notification">
+                <div class="notification-icon">🎉</div>
+                <div class="notification-content">
+                    <div class="notification-title">프로젝트 선정</div>
+                    <div>강남구 아파트 리모델링 프로젝트에 선정되셨습니다. 업체 담당자가 곧 연락드릴 예정입니다.</div>
+                    <div class="notification-time">2시간 전</div>
+                </div>
+            </div>
+            <div class="notification">
+                <div class="notification-icon">📋</div>
+                <div class="notification-content">
+                    <div class="notification-title">새 프로젝트 알림</div>
+                    <div>서초구 오피스텔 도장 프로젝트가 등록되었습니다. 지금 확인해보세요!</div>
+                    <div class="notification-time">4시간 전</div>
+                </div>
+            </div>
+            <div class="notification">
+                <div class="notification-icon">⭐</div>
+                <div class="notification-content">
+                    <div class="notification-title">리뷰 작성 요청</div>
+                    <div>완료된 프로젝트에 대한 리뷰를 작성해주세요.</div>
+                    <div class="notification-time">1일 전</div>
+                </div>
+            </div>
+            <div class="notification">
+                <div class="notification-icon">💰</div>
+                <div class="notification-content">
+                    <div class="notification-title">급여 지급 완료</div>
+                    <div>용산구 아파트 프로젝트 급여가 지급되었습니다.</div>
+                    <div class="notification-time">2일 전</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 로그인 모달 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>로그인</h2>
+                <button class="close-modal" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">이메일</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">비밀번호</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">로그인</button>
+                <p style="text-align: center;">
+                    계정이 없으신가요?
+                    <a href="#" onclick="closeModal('loginModal'); showModal('registerModal');" style="color: #4CAF50;">회원가입</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 회원가입 모달 -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>회원가입</h2>
+                <button class="close-modal" onclick="closeModal('registerModal')">&times;</button>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>사용자 유형</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="radio" name="userType" value="worker" checked> 페인트 작업자
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="radio" name="userType" value="company"> 인테리어 업체
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="registerName">이름/업체명</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">이메일</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">비밀번호</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPhone">연락처</label>
+                    <input type="tel" id="registerPhone" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">회원가입</button>
+                <p style="text-align: center;">
+                    이미 계정이 있으신가요?
+                    <a href="#" onclick="closeModal('registerModal'); showModal('loginModal');" style="color: #4CAF50;">로그인</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 프로젝트 등록 모달 -->
+    <div class="modal" id="projectModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>새 프로젝트 등록</h2>
+                <button class="close-modal" onclick="closeModal('projectModal')">&times;</button>
+            </div>
+            <form onsubmit="handleProjectCreate(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="projectTitle">프로젝트명</label>
+                        <input type="text" id="projectTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectLocation">작업 위치</label>
+                        <input type="text" id="projectLocation" placeholder="서울시 강남구" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectStartDate">시작일</label>
+                        <input type="date" id="projectStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectEndDate">종료일</label>
+                        <input type="date" id="projectEndDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="requiredWorkers">필요 인원</label>
+                        <select id="requiredWorkers" required>
+                            <option value="1">1명</option>
+                            <option value="2">2명</option>
+                            <option value="3">3명</option>
+                            <option value="4">4명</option>
+                            <option value="5+">5명 이상</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectSpecialty">전문 분야</label>
+                        <select id="projectSpecialty" required>
+                            <option value="interior">내부 도장</option>
+                            <option value="exterior">외부 도장</option>
+                            <option value="special">특수 도장</option>
+                            <option value="all">전체</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="experienceLevel">요구 경력</label>
+                        <select id="experienceLevel" required>
+                            <option value="any">경력 무관</option>
+                            <option value="1-3">1-3년</option>
+                            <option value="4-7">4-7년</option>
+                            <option value="8+">8년 이상</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dailyPay">일당 (원)</label>
+                        <input type="number" id="dailyPay" step="10000" placeholder="200000" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">프로젝트 상세 설명</label>
+                    <textarea id="projectDescription" placeholder="작업 내용, 면적, 특수 요구사항 등을 입력해주세요" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">프로젝트 등록</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 프로젝트 상세 모달 -->
+    <div class="modal" id="projectDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailProjectTitle">프로젝트 상세</h2>
+                <button class="close-modal" onclick="closeModal('projectDetailModal')">&times;</button>
+            </div>
+            <div id="projectDetailContent">
+                <!-- 동적으로 내용이 채워집니다 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let userType = null;
+        let projects = [
+            {
+                id: 'project1',
+                title: '강남구 아파트 리모델링',
+                location: '서울시 강남구',
+                startDate: '2025-08-15',
+                endDate: '2025-08-20',
+                workers: 2,
+                specialty: '내부 도장',
+                dailyPay: 200000,
+                description: '84㎡ 아파트 전체 도장 작업. 거실, 침실 3개, 주방 포함. 기존 벽지 제거 후 퍼티 작업부터 마감 도장까지 전 과정 진행.'
+            },
+            {
+                id: 'project2',
+                title: '송파구 오피스텔 도장',
+                location: '서울시 송파구',
+                startDate: '2025-08-22',
+                endDate: '2025-08-25',
+                workers: 1,
+                specialty: '내부 도장',
+                dailyPay: 180000,
+                description: '33㎡ 오피스텔 도장 작업. 원룸형 구조로 비교적 간단한 작업. 화이트 톤 마감.'
+            },
+            {
+                id: 'project3',
+                title: '마포구 상가 외벽 도장',
+                location: '서울시 마포구',
+                startDate: '2025-09-01',
+                endDate: '2025-09-05',
+                workers: 3,
+                specialty: '외부 도장',
+                dailyPay: 250000,
+                description: '3층 상가건물 외벽 전체 도장. 비계 작업 포함. 방수 및 내구성 페인트 사용.'
+            }
+        ];
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            // 샘플 로그인 상태로 설정
+            currentUser = {
+                name: '김철수',
+                email: 'worker@example.com',
+                type: 'worker'
+            };
+            userType = 'worker';
+            updateAuthButtons();
+            showSection('dashboard');
+        });
+
+        function selectUserType(type) {
+            userType = type;
+
+            // 카드 활성화 표시
+            document.querySelectorAll('.user-type-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.user-type-card').classList.add('active');
+
+            // 사용자 유형에 따른 인터페이스 조정
+            if (type === 'company') {
+                document.getElementById('createProjectBtn').style.display = 'block';
+                // 회사용 통계로 변경
+                document.getElementById('totalProjects').textContent = '8';
+                document.getElementById('totalEarnings').textContent = '₩15,000,000';
+                document.getElementById('averageRating').textContent = '4.9';
+                document.getElementById('completedProjects').textContent = '24';
+
+                // 통계 라벨 변경
+                document.querySelectorAll('.stat-label')[0].textContent = '등록한 프로젝트';
+                document.querySelectorAll('.stat-label')[1].textContent = '이번 달 지출';
+                document.querySelectorAll('.stat-label')[2].textContent = '업체 평점';
+                document.querySelectorAll('.stat-label')[3].textContent = '완료된 프로젝트';
+            }
+
+            setTimeout(() => {
+                showSection('dashboard');
+            }, 1000);
+        }
+
+        function showSection(sectionId) {
+            // 모든 섹션 숨기기
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // welcome 섹션 숨기기
+            document.getElementById('welcomeSection').style.display = 'none';
+
+            // 선택된 섹션 보이기
+            document.getElementById(sectionId).classList.add('active');
+
+            // 네비게이션 활성화 표시
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.style.background = 'none';
+            });
+        }
+
+        function showTab(tabId) {
+            // 모든 탭 비활성화
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 선택된 탭 활성화
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function showLoginModal() {
+            showModal('loginModal');
+        }
+
+        function showRegisterModal() {
+            showModal('registerModal');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // 간단한 로그인 시뮬레이션
+            currentUser = {
+                name: email.includes('company') ? '인테리어코리아' : '김철수',
+                email: email,
+                type: email.includes('company') ? 'company' : 'worker'
+            };
+
+            userType = currentUser.type;
+            updateAuthButtons();
+            closeModal('loginModal');
+            showSection('dashboard');
+
+            alert('로그인되었습니다!');
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const userTypeRadio = document.querySelector('input[name="userType"]:checked').value;
+
+            currentUser = {
+                name: name,
+                email: email,
+                type: userTypeRadio
+            };
+
+            userType = userTypeRadio;
+            updateAuthButtons();
+            closeModal('registerModal');
+            showSection('profile');
+
+            alert('회원가입이 완료되었습니다!');
+        }
+
+        function handleProjectCreate(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('projectTitle').value;
+            const location = document.getElementById('projectLocation').value;
+            const startDate = document.getElementById('projectStartDate').value;
+            const endDate = document.getElementById('projectEndDate').value;
+            const workers = document.getElementById('requiredWorkers').value;
+            const specialty = document.getElementById('projectSpecialty').value;
+            const dailyPay = parseInt(document.getElementById('dailyPay').value);
+            const description = document.getElementById('projectDescription').value;
+
+            const newProject = {
+                id: 'project_' + Date.now(),
+                title,
+                location,
+                startDate,
+                endDate,
+                workers,
+                specialty: getSpecialtyLabel(specialty),
+                dailyPay,
+                description
+            };
+
+            projects.unshift(newProject);
+            renderProjects();
+            closeModal('projectModal');
+
+            alert('프로젝트가 등록되었습니다! 조건에 맞는 작업자들에게 알림이 발송됩니다.');
+
+            // 폼 리셋
+            event.target.reset();
+        }
+
+        function getSpecialtyLabel(specialty) {
+            const labels = {
+                'interior': '내부 도장',
+                'exterior': '외부 도장',
+                'special': '특수 도장',
+                'all': '전체'
+            };
+            return labels[specialty] || specialty;
+        }
+
+        function renderProjects() {
+            const projectsList = document.getElementById('projectsList');
+            projectsList.innerHTML = '';
+
+            projects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card';
+                projectCard.onclick = () => showProjectDetail(project.id);
+
+                projectCard.innerHTML = `
+                    <div class="project-header">
+                        <div class="project-title">${project.title}</div>
+                        <div class="project-date">${project.startDate} ~ ${project.endDate}</div>
+                    </div>
+                    <div class="project-details">
+                        <div class="project-detail">
+                            <div class="label">위치</div>
+                            <div class="value">${project.location}</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">필요 인원</div>
+                            <div class="value">${project.workers}명</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">예상 급여</div>
+                            <div class="value">₩${project.dailyPay.toLocaleString()}/일</div>
+                        </div>
+                        <div class="project-detail">
+                            <div class="label">전문 분야</div>
+                            <div class="value">${project.specialty}</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin-bottom: 1rem;">${project.description}</p>
+                    <div class="project-actions">
+                        <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); applyToProject('${project.id}')">지원하기</button>
+                        <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); showProjectDetail('${project.id}')">자세히 보기</button>
+                    </div>
+                `;
+
+                projectsList.appendChild(projectCard);
+            });
+        }
+
+        function showProjectDetail(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            document.getElementById('detailProjectTitle').textContent = project.title;
+
+            const detailContent = `
+                <div class="project-details" style="margin-bottom: 2rem;">
+                    <div class="project-detail">
+                        <div class="label">프로젝트명</div>
+                        <div class="value">${project.title}</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="label">작업 위치</div>
+                        <div class="value">${project.location}</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="label">작업 기간</div>
+                        <div class="value">${project.startDate} ~ ${project.endDate}</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="label">필요 인원</div>
+                        <div class="value">${project.workers}명</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="label">전문 분야</div>
+                        <div class="value">${project.specialty}</div>
+                    </div>
+                    <div class="project-detail">
+                        <div class="label">일당</div>
+                        <div class="value">₩${project.dailyPay.toLocaleString()}</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">상세 설명</h3>
+                    <p style="line-height: 1.6; color: #666;">${project.description}</p>
+                </div>
+
+                <div class="project-actions">
+                    <button class="btn btn-primary" onclick="applyToProject('${project.id}'); closeModal('projectDetailModal')">지원하기</button>
+                    <button class="btn btn-secondary" onclick="closeModal('projectDetailModal')">닫기</button>
+                </div>
+            `;
+
+            document.getElementById('projectDetailContent').innerHTML = detailContent;
+            showModal('projectDetailModal');
+        }
+
+        function applyToProject(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                alert(`'${project.title}' 프로젝트에 지원하셨습니다!\n업체에서 검토 후 연락드릴 예정입니다.`);
+
+                // 알림 추가
+                addNotification('지원 완료', `${project.title} 프로젝트 지원이 완료되었습니다.`, 'now');
+            }
+        }
+
+        function addNotification(title, message, time) {
+            const notificationsSection = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div class="notification-icon">📋</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div>${message}</div>
+                    <div class="notification-time">${time === 'now' ? '방금 전' : time}</div>
+                </div>
+            `;
+
+            // 기존 알림들 앞에 추가
+            const firstNotification = notificationsSection.querySelector('.notification');
+            if (firstNotification) {
+                notificationsSection.insertBefore(notification, firstNotification.nextSibling);
+            } else {
+                notificationsSection.appendChild(notification);
+            }
+        }
+
+        function updateAuthButtons() {
+            const authButtons = document.getElementById('authButtons');
+
+            if (currentUser) {
+                authButtons.innerHTML = `
+                    <span style="color: white; margin-right: 1rem;">안녕하세요, ${currentUser.name}님</span>
+                    <button class="btn btn-secondary" onclick="logout()">로그아웃</button>
+                `;
+            } else {
+                authButtons.innerHTML = `
+                    <a href="#" class="btn btn-secondary" onclick="showLoginModal()">로그인</a>
+                    <a href="#" class="btn btn-primary" onclick="showRegisterModal()">회원가입</a>
+                `;
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            userType = null;
+            updateAuthButtons();
+
+            // 모든 섹션 숨기고 홈으로
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('welcomeSection').style.display = 'block';
+
+            alert('로그아웃되었습니다.');
+        }
+
+        // 파일 업로드 핸들러
+        document.getElementById('portfolioFiles').addEventListener('change', function(event) {
+            const files = event.target.files;
+            const preview = document.getElementById('portfolioPreview');
+
+            // 기존 샘플 이미지들 유지하고 새 파일들 추가
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const imageDiv = document.createElement('div');
+                        imageDiv.style.cssText = `
+                            background-image: url(${e.target.result});
+                            background-size: cover;
+                            background-position: center;
+                            height: 150px;
+                            border-radius: 10px;
+                            position: relative;
+                            cursor: pointer;
+                        `;
+
+                        // 삭제 버튼 추가
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.innerHTML = '×';
+                        deleteBtn.style.cssText = `
+                            position: absolute;
+                            top: 5px;
+                            right: 5px;
+                            width: 25px;
+                            height: 25px;
+                            border-radius: 50%;
+                            border: none;
+                            background: rgba(255, 0, 0, 0.7);
+                            color: white;
+                            cursor: pointer;
+                            font-size: 16px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        `;
+                        deleteBtn.onclick = () => imageDiv.remove();
+
+                        imageDiv.appendChild(deleteBtn);
+                        preview.appendChild(imageDiv);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        // 모달 외부 클릭 시 닫기
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // 초기 프로젝트 렌더링
+        renderProjects();
+    </script>
+</body>
+</html>
